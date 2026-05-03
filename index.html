@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIS Windows | India Channel Expansion FY26→FY27</title>
+    <style>
+        :root {
+            --bg: #080c14;
+            --panel-bg: #0f1520;
+            --text: #e8ecf2;
+            --text-muted: #8899b4;
+            --green: #22c55e;
+            --green-glow: rgba(34, 197, 94, 0.55);
+            --blue: #3b82f6;
+            --blue-glow: rgba(59, 130, 246, 0.55);
+            --border: #1e2a3a;
+            --gold: #c8a34a;
+            --map-fill: #111b2a;
+            --map-stroke: #2a3d5a;
+            --state-line: #1f3048;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+        }
+
+        /* ── HEADER ── */
+        .header {
+            text-align: center;
+            margin-bottom: 16px;
+            width: 100%;
+            max-width: 1300px;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #f1f5f9;
+            margin-bottom: 2px;
+        }
+        .header h1 span {
+            color: var(--gold);
+        }
+        .header .subtitle {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            letter-spacing: 0.5px;
+        }
+        .header .badge-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .header .badge {
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+        .badge-fy26 {
+            background: rgba(34, 197, 94, 0.12);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        .badge-fy27 {
+            background: rgba(59, 130, 246, 0.12);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        .badge-total {
+            background: rgba(200, 163, 74, 0.12);
+            color: #d4b84a;
+            border: 1px solid rgba(200, 163, 74, 0.3);
+        }
+
+        /* ── MAIN LAYOUT ── */
+        .main-container {
+            display: flex;
+            gap: 16px;
+            width: 100%;
+            max-width: 1300px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* ── MAP WRAPPER ── */
+        .map-wrapper {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            flex: 1 1 750px;
+            min-width: 580px;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        }
+        .map-wrapper svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .map-tooltip {
+            position: absolute;
+            background: #1a2332;
+            color: #f1f5f9;
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-size: 0.73rem;
+            font-weight: 600;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s;
+            z-index: 20;
+            border: 1px solid var(--border);
+            white-space: nowrap;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        /* ── SIDE PANEL ── */
+        .side-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            flex: 0 0 310px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            max-height: 720px;
+            overflow-y: auto;
+        }
+        .side-panel h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+        }
+        .stat-row {
+            display: flex;
+            gap: 8px;
+        }
+        .stat-card {
+            flex: 1;
+            background: #161f2e;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .stat-card .num {
+            font-size: 1.8rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+        .num.green {
+            color: var(--green);
+        }
+        .num.blue {
+            color: var(--blue);
+        }
+        .num.gold {
+            color: var(--gold);
+        }
+        .stat-card .lbl {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 3px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            margin-bottom: 5px;
+        }
+        .legend-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .legend-dot.green {
+            background: var(--green);
+            box-shadow: 0 0 7px var(--green-glow);
+        }
+        .legend-dot.blue {
+            background: var(--blue);
+            box-shadow: 0 0 7px var(--blue-glow);
+            animation: legBlink 1.3s ease-in-out infinite;
+        }
+        @keyframes legBlink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.35;
+            }
+        }
+        .city-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            font-size: 0.68rem;
+        }
+        .city-tag {
+            padding: 3px 8px;
+            border-radius: 11px;
+            font-weight: 500;
+            white-space: nowrap;
+            letter-spacing: 0.3px;
+        }
+        .city-tag.green {
+            background: rgba(34, 197, 94, 0.12);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.28);
+        }
+        .city-tag.blue {
+            background: rgba(59, 130, 246, 0.12);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.28);
+        }
+        .btn-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .btn-outline:hover {
+            background: #1a2332;
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #c8a34a, #9a7018);
+            color: #080c14;
+            font-weight: 800;
+        }
+        .btn-gold:hover {
+            box-shadow: 0 4px 16px rgba(200, 163, 74, 0.3);
+        }
+        .footer-note {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            letter-spacing: 0.4px;
+        }
+
+        /* ── SVG DOT STYLES ── */
+        .dot-current {
+            fill: #22c55e;
+            stroke: #22c55e;
+            stroke-width: 0.4;
+            cursor: pointer;
+            transition: r 0.2s;
+        }
+        .dot-current:hover {
+            stroke-width: 2;
+            filter: drop-shadow(0 0 7px rgba(34, 197, 94, 0.85));
+        }
+        .dot-upcoming {
+            fill: #3b82f6;
+            stroke: #3b82f6;
+            stroke-width: 0.4;
+            cursor: pointer;
+            animation: dotBlink 1.3s ease-in-out infinite;
+        }
+        .dot-upcoming:hover {
+            stroke-width: 2;
+            filter: drop-shadow(0 0 7px rgba(59, 130, 246, 0.85));
+        }
+        @keyframes dotBlink {
+            0%,
+            100% {
+                opacity: 1;
+                r: 5;
+            }
+            50% {
+                opacity: 0.32;
+                r: 3.8;
+            }
+        }
+        .pulse-ring {
+            fill: none;
+            stroke: #3b82f6;
+            stroke-width: 0.9;
+            opacity: 0.55;
+            animation: pulseRing 2.2s ease-out infinite;
+        }
+        @keyframes pulseRing {
+            0% {
+                r: 5;
+                opacity: 0.65;
+            }
+            100% {
+                r: 15;
+                opacity: 0;
+            }
+        }
+        .count-badge {
+            fill: #22c55e;
+            font-size: 6px;
+            font-weight: 800;
+            font-family: 'Inter', sans-serif;
+            text-anchor: middle;
+        }
+        @media (max-width: 950px) {
+            .main-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .map-wrapper {
+                min-width: 100%;
+            }
+            .side-panel {
+                flex: 1 1 100%;
+                max-height: none;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>AIS Windows · <span>Channel Expansion Map</span></h1>
+        <p class="subtitle">FY26 Closing → FY27 Planned Growth · Partner Coverage Visualization</p>
+        <div class="badge-row">
+            <span class="badge badge-fy26">🟢 FY26: 105 Partners</span>
+            <span class="badge badge-fy27">🔵 FY27: +40 Partners</span>
+            <span class="badge badge-total">⭐ Total: 145 Partners</span>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- MAP -->
+        <div class="map-wrapper" id="mapWrapper">
+            <svg viewBox="0 0 600 640" xmlns="http://www.w3.org/2000/svg" id="indiaMap">
+                <!-- INDIA OUTLINE with clear visible border -->
+                <defs>
+                    <filter id="glowMap">
+                        <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#2a4a6a" flood-opacity="0.5"/>
+                    </filter>
+                </defs>
+
+                <!-- Main India outline (thick visible border) -->
+                <path d="
+                M 275 35 L 305 32 L 335 35 L 360 40 L 385 38 L 410 42
+                L 435 52 L 448 66 L 458 82 L 462 98 L 452 114 L 442 128
+                L 447 142 L 457 156 L 452 172 L 442 188 L 432 198
+                L 422 214 L 417 228 L 427 242 L 422 258 L 412 274
+                L 402 288 L 397 304 L 402 318 L 397 334 L 387 348
+                L 377 364 L 367 378 L 357 394 L 347 408 L 337 424
+                L 327 438 L 317 454 L 307 468 L 297 484 L 287 498
+                L 277 514 L 267 528 L 257 542 L 247 556 L 237 568
+                L 227 580 L 217 590 L 212 600 L 207 612 L 202 620
+                L 198 625 L 205 628 L 215 622 L 225 617 L 235 612
+                L 245 607 L 255 600 L 265 592 L 275 585 L 285 577
+                L 295 570 L 305 562 L 315 555 L 325 547 L 335 540
+                L 345 532 L 355 525 L 365 517 L 375 510 L 385 502
+                L 395 495 L 405 487 L 415 480 L 425 472 L 435 465
+                L 445 457 L 455 450 L 465 442 L 475 435 L 485 427
+                L 495 420 L 505 412 L 515 405 L 525 397 L 535 390
+                L 542 382 L 548 374 L 550 365 L 547 356 L 540 348
+                L 530 342 L 520 338 L 510 335 L 500 332 L 490 330
+                L 480 328 L 470 326 L 460 324 L 450 322 L 440 320
+                L 430 318 L 420 316 L 410 314 L 400 312 L 390 310
+                L 380 308 L 370 306 L 360 304 L 350 302 L 340 300
+                L 330 298 L 320 296 L 310 294 L 300 292 L 290 290
+                L 280 288 L 270 286 L 260 284 L 250 282 L 240 280
+                L 230 278 L 220 276 L 210 274 L 200 272 L 190 270
+                L 182 264 L 177 257 L 174 248 L 172 238 L 170 228
+                L 168 218 L 166 208 L 164 198 L 162 188 L 160 178
+                L 158 168 L 156 158 L 154 148 L 152 138 L 150 128
+                L 148 118 L 146 108 L 144 98 L 146 88 L 150 78
+                L 156 68 L 164 58 L 174 48 L 188 40 L 202 36
+                L 220 32 L 240 30 L 260 31 L 272 34 Z
+                " fill="#111b2a" stroke="#3b5a80" stroke-width="3" filter="url(#glowMap)" />
+
+                <!-- Inner state boundary lines (subtle) -->
+                <g stroke="#1f3858" stroke-width="0.7" fill="none" opacity="0.5">
+                    <!-- Horizontal divisions -->
+                    <line x1="150" y1="200" x2="450" y2="200" />
+                    <line x1="140" y1="280" x2="400" y2="280" />
+                    <line x1="150" y1="350" x2="420" y2="350" />
+                    <line x1="160" y1="420" x2="380" y2="420" />
+                    <line x1="180" y1="490" x2="350" y2="490" />
+                    <!-- Vertical divisions -->
+                    <line x1="280" y1="70" x2="280" y2="500" />
+                    <line x1="350" y1="150" x2="350" y2="450" />
+                    <line x1="200" y1="200" x2="200" y2="550" />
+                    <!-- Diagonal/regional -->
+                    <line x1="160" y1="420" x2="240" y2="550" />
+                    <line x1="350" y1="280" x2="420" y2="350" />
+                </g>
+
+                <!-- Kerala / Tamil Nadu detail line -->
+                <g stroke="#1f3858" stroke-width="0.6" fill="none" opacity="0.4">
+                    <path d="M 170 520 L 175 540 L 180 555 L 178 570 L 185 580 L 195 590 L 200 610" />
+                    <path d="M 190 500 L 195 520 L 210 535 L 215 550 L 220 560" />
+                </g>
+
+                <!-- Northeast detail -->
+                <g stroke="#1f3858" stroke-width="0.6" fill="none" opacity="0.4">
+                    <path d="M 370 240 L 390 245 L 410 250 L 430 255 L 440 260 L 445 270" />
+                    <path d="M 375 260 L 385 270 L 395 280 L 400 295 L 405 305" />
+                </g>
+
+                <!-- CITY MARKERS injected by JS -->
+                <g id="cityDotsContainer"></g>
+                <g id="pulseRingsContainer"></g>
+                <g id="cityLabelsContainer"></g>
+                <g id="countBadgesContainer"></g>
+            </svg>
+            <div class="map-tooltip" id="mapTooltip"></div>
+        </div>
+
+        <!-- SIDE PANEL -->
+        <div class="side-panel">
+            <div>
+                <h3>📊 Coverage Stats</h3>
+                <div class="stat-row">
+                    <div class="stat-card">
+                        <div class="num green" id="currentPartners">105</div>
+                        <div class="lbl">FY26 Partners</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="num blue" id="upcomingPartners">40</div>
+                        <div class="lbl">FY27 Planned Cities</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="num gold" id="totalPartners">145</div>
+                        <div class="lbl">Total Reach</div>
+                    </div>
+                </div>
+                <div style="font-size:0.68rem;color:var(--text-muted);margin-top:8px;">
+                    📍 Current: <span id="currentCitiesCount">0</span> cities · Upcoming: <span id="upcomingCitiesCount">0</span> cities
+                </div>
+            </div>
+
+            <div>
+                <h3>📍 Legend</h3>
+                <div class="legend-item"><div class="legend-dot green"></div> Current Dealer (size = partner count)</div>
+                <div class="legend-item"><div class="legend-dot blue"></div> FY27 Planned Expansion</div>
+            </div>
+
+            <div>
+                <h3>🟢 FY26 Current Cities <span style="font-weight:400;font-size:0.65rem;">(105 partners)</span></h3>
+                <div class="city-tags" id="currentCityList"></div>
+            </div>
+
+            <div>
+                <h3>🔵 FY27 Upcoming Cities <span style="font-weight:400;font-size:0.65rem;">(+40 partners)</span></h3>
+                <div class="city-tags" id="upcomingCityList"></div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-outline" onclick="toggleLabels()">🏷️ Labels</button>
+                <button class="btn btn-outline" onclick="zoomIn()">🔍+</button>
+                <button class="btn btn-outline" onclick="zoomOut()">🔍−</button>
+                <button class="btn btn-gold" onclick="downloadMap()">📥 PNG</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        💡 Hover over dots to see city & partner count · Dot size reflects number of partners · Blue dots blink for FY27 expansion
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════
+        // CURRENT CITIES — FY26 (105 partners, raw list)
+        // Each occurrence = 1 partner — grouped by city below
+        // ═══════════════════════════════════════════════════
+        const currentRaw = [
+            'Mumbai', 'Goa', 'South Delhi', 'Siligudi', 'Ahmedabad', 'Mathura', 'Bangalore', 'Bareilly',
+            'Anantnag',
+            'West Delhi', 'Bathinda', 'Gurgaon', 'Agra', 'Shimla', 'Aligarh', 'Vadhodra', 'Noida', 'Kolkata',
+            'Haldwani',
+            'Siligudi', 'Kolhapur', 'Karnal', 'Rewa', 'Bhubaneswar', 'Indore', 'Hisar', 'Bikaner', 'Aurangabad',
+            'Dimapur',
+            'Saharanpur', 'Bhilwada', 'Hyderabad', 'Vijaywada', 'Lucknow', 'New Delhi', 'Noida', 'Bhopal',
+            'Moradabad', 'Raipur',
+            'Bangalore', 'Noida Ext.', 'Nagpur', 'Haridwar', 'Rohtak', 'Guwahati', 'Faridabad', 'Faridabad',
+            'Dehradun',
+            'Tinsukia', 'Bangalore', 'Panipath', 'Gurgaon', 'Srinagar', 'Mohali', 'Muzaffarnagar', 'Lucknow',
+            'Baramulla',
+            'Bilaspur', 'Jalandhar', 'Thimphu', 'Vishakhapatnam', 'Jaipur', 'Gwalior', 'Bangalore', 'Allahabad',
+            'Hubli',
+            'Palampur', 'Aizawal', 'Itanagar Capital Complex', 'Amritsar', 'Hyderabad', 'Gorakhpur', 'Varanasi',
+            'Rewari',
+            'Shilong', 'Jammu', 'Delhi', 'Chennai', 'Jaipur', 'Ludhiana', 'Sasaram', 'Mumbai', 'Udaipur', 'Hyderabad',
+            'Mohali', 'Davanagere', 'Patna', 'Pune', 'Kochi', 'Chennai', 'Kanpur', 'Thane', 'Patna', 'Srinagar',
+            'Dehradun', 'Jodhpur', 'Gurgaon', 'Hyderabad', 'Trivandrum', 'Nizamabad', 'Surat', 'Kolkata', 'Nasik',
+            'North Delhi', 'Bhubaneshwar'
+        ];
+
+        // ═══════════════════════════════════════════════════
+        // UPCOMING CITIES — FY27 (40 partners from this pool)
+        // ═══════════════════════════════════════════════════
+        const upcomingRaw = [
+            'Durgapur', 'Ghaziabad', 'Noida 3', 'Navi Mumbai', 'Guwahati', 'Gurgaon 4', 'South Delhi 2', 'East Delhi',
+            'Bangalore 5', 'Pune', 'Ahmedabad', 'Rudrapur', 'North Delhi 2', 'Coimbatore', 'Kolkata 3', 'Sambalpur',
+            'Chandigarh', 'South East Delhi', 'Jaipur', 'Meerut', 'Tirupati', 'Rajkot', 'Pathankot', 'Ambala',
+            'Lucknow', 'Kakinada', 'Imphal', 'Kota', 'Jhansi', 'Sirsa/Hansi', 'Bhimavaram', 'Sonipat', 'Nellore',
+            'Amravati', 'Kanpur', 'Goa', 'Ujjain/Ratlam', 'Ayodhya', 'Chennai 3', 'Muzaffarpur', 'Mysore',
+            'Puducherry', 'Coimbatore/Salem', 'Gandhinagar', 'Jabalpur', 'Indore', 'Alwar', 'Pune'
+        ];
+
+        // ═══════════════════════════════════════════════════
+        // GEO-CODING: Map city names to approximate x,y on SVG
+        // Group same-city occurrences -> partner count
+        // ═══════════════════════════════════════════════════
+        function normalizeCity(name) {
+            return name.trim().toLowerCase()
+                .replace(/ext\.?/i, 'ext')
+                .replace(/\s*\d+\s*$/, '')
+                .replace(/[\/\\]/g, '/');
+        }
+
+        function groupCities(rawList) {
+            const groups = {};
+            rawList.forEach(city => {
+                const key = normalizeCity(city);
+                if (!groups[key]) groups[key] = { display: city.trim(), count: 0 };
+                groups[key].count++;
+            });
+            return Object.values(groups);
+        }
+
+        const currentGrouped = groupCities(currentRaw);
+        const upcomingGrouped = groupCities(upcomingRaw);
+
+        // ── Coordinate lookup for Indian cities ──
+        function getCoords(cityName) {
+            const key = normalizeCity(cityName);
+            const coords = {
+                'mumbai': [155, 395],
+                'goa': [155, 460],
+                'south delhi': [262, 162],
+                'siligudi': [370, 268],
+                'ahmedabad': [142, 315],
+                'mathura': [250, 195],
+                'bangalore': [190, 505],
+                'bareilly': [270, 185],
+                'anantnag': [238, 65],
+                'west delhi': [258, 160],
+                'bathinda': [225, 138],
+                'gurgaon': [256, 165],
+                'agra': [248, 202],
+                'shimla': [258, 108],
+                'aligarh': [258, 190],
+                'vadhodra': [146, 330],
+                'noida': [260, 162],
+                'kolkata': [348, 342],
+                'haldwani': [280, 158],
+                'kolhapur': [170, 422],
+                'karnal': [252, 140],
+                'rewa': [250, 270],
+                'bhubaneswar': [315, 392],
+                'indore': [188, 305],
+                'hisar': [238, 155],
+                'bikaner': [185, 185],
+                'aurangabad': [182, 362],
+                'dimapur': [422, 270],
+                'saharanpur': [262, 148],
+                'bhilwada': [175, 270],
+                'hyderabad': [208, 432],
+                'vijaywada': [228, 458],
+                'lucknow': [278, 215],
+                'new delhi': [262, 160],
+                'bhopal': [205, 285],
+                'moradabad': [268, 175],
+                'raipur': [275, 322],
+                'noida ext': [262, 164],
+                'nagpur': [235, 355],
+                'haridwar': [268, 147],
+                'rohtak': [245, 152],
+                'guwahati': [395, 258],
+                'faridabad': [258, 168],
+                'dehradun': [268, 140],
+                'tinsukia': [438, 260],
+                'panipath': [250, 145],
+                'srinagar': [240, 60],
+                'mohali': [258, 118],
+                'muzaffarnagar': [262, 158],
+                'baramulla': [238, 58],
+                'bilaspur': [282, 305],
+                'jalandhar': [245, 118],
+                'thimphu': [390, 245],
+                'vishakhapatnam': [248, 442],
+                'jaipur': [215, 198],
+                'gwalior': [235, 228],
+                'allahabad': [278, 248],
+                'hubli': [174, 465],
+                'palampur': [248, 100],
+                'aizawal': [392, 312],
+                'itanagar capital complex': [425, 242],
+                'amritsar': [238, 108],
+                'gorakhpur': [295, 228],
+                'varanasi': [292, 245],
+                'rewari': [248, 160],
+                'shilong': [398, 260],
+                'jammu': [242, 78],
+                'delhi': [262, 160],
+                'chennai': [228, 542],
+                'ludhiana': [248, 122],
+                'sasaram': [302, 258],
+                'udaipur': [162, 275],
+                'davanagere': [180, 478],
+                'patna': [322, 242],
+                'pune': [168, 398],
+                'kochi': [172, 558],
+                'kanpur': [270, 225],
+                'thane': [158, 392],
+                'jodhpur': [172, 228],
+                'trivandrum': [178, 585],
+                'nizamabad': [210, 415],
+                'surat': [148, 345],
+                'nasik': [163, 368],
+                'north delhi': [264, 158],
+                'bhubaneshwar': [315, 392],
+                // Upcoming cities extra
+                'durgapur': [332, 312],
+                'ghaziabad': [264, 164],
+                'navi mumbai': [158, 398],
+                'rudrapur': [278, 162],
+                'coimbatore': [184, 532],
+                'sambalpur': [288, 355],
+                'chandigarh': [258, 115],
+                'south east delhi': [264, 165],
+                'meerut': [262, 165],
+                'tirupati': [212, 508],
+                'rajkot': [130, 328],
+                'pathankot': [245, 90],
+                'ambala': [254, 130],
+                'kakinada': [244, 448],
+                'imphal': [412, 290],
+                'kota': [205, 238],
+                'jhansi': [245, 252],
+                'sirsa/hansi': [235, 148],
+                'bhimavaram': [235, 452],
+                'sonipat': [254, 152],
+                'nellore': [215, 522],
+                'amravati': [212, 342],
+                'ujjain/ratlam': [182, 310],
+                'ayodhya': [285, 222],
+                'muzaffarpur': [330, 232],
+                'mysore': [188, 512],
+                'puducherry': [222, 555],
+                'coimbatore/salem': [188, 528],
+                'gandhinagar': [145, 312],
+                'jabalpur': [240, 295],
+                'alwar': [225, 185],
+            };
+            return coords[key] || [285, 160]; // fallback center
+        }
+
+        // ═══════════════════════════════════════════════════
+        // RENDER
+        // ═══════════════════════════════════════════════════
+        let showLabels = true;
+        let currentZoom = 1;
+
+        function renderMap() {
+            const dotsC = document.getElementById('cityDotsContainer');
+            const pulseC = document.getElementById('pulseRingsContainer');
+            const labelsC = document.getElementById('cityLabelsContainer');
+            const badgesC = document.getElementById('countBadgesContainer');
+            dotsC.innerHTML = '';
+            pulseC.innerHTML = '';
+            labelsC.innerHTML = '';
+            badgesC.innerHTML = '';
+
+            // Current cities (green, size by count)
+            currentGrouped.forEach(city => {
+                const [cx, cy] = getCoords(city.display);
+                const r = Math.min(3.5 + city.count * 0.9, 9);
+
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', cx);
+                circle.setAttribute('cy', cy);
+                circle.setAttribute('r', r);
+                circle.setAttribute('class', 'dot-current');
+                circle.setAttribute('data-name', city.display);
+                circle.setAttribute('data-count', city.count);
+                circle.addEventListener('mouseenter', (e) => showTooltip(e, city.display, city.count, 'current'));
+                circle.addEventListener('mouseleave', hideTooltip);
+                dotsC.appendChild(circle);
+
+                // Count badge (only if count > 1)
+                if (city.count > 1) {
+                    const badge = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    badge.setAttribute('x', cx);
+                    badge.setAttribute('y', cy + 2);
+                    badge.setAttribute('class', 'count-badge');
+                    badge.textContent = city.count;
+                    badgesC.appendChild(badge);
+                }
+
+                if (showLabels) {
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.setAttribute('x', cx + r + 4);
+                    text.setAttribute('y', cy - r - 2);
+                    text.setAttribute('fill', '#4ade80');
+                    text.setAttribute('font-size', '6.5');
+                    text.setAttribute('font-family', 'Inter, sans-serif');
+                    text.setAttribute('font-weight', '600');
+                    text.setAttribute('opacity', '0.85');
+                    text.textContent = city.display;
+                    labelsC.appendChild(text);
+                }
+            });
+
+            // Upcoming cities (blue blinking, fixed size)
+            upcomingGrouped.forEach((city, idx) => {
+                const [cx, cy] = getCoords(city.display);
+
+                // Pulse ring
+                const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                pulse.setAttribute('cx', cx);
+                pulse.setAttribute('cy', cy);
+                pulse.setAttribute('r', '5');
+                pulse.setAttribute('class', 'pulse-ring');
+                pulse.style.animationDelay = (idx * 0.15) + 's';
+                pulseC.appendChild(pulse);
+
+                // Dot
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', cx);
+                circle.setAttribute('cy', cy);
+                circle.setAttribute('r', '4.5');
+                circle.setAttribute('class', 'dot-upcoming');
+                circle.style.animationDelay = (idx * 0.12) + 's';
+                circle.setAttribute('data-name', city.display);
+                circle.setAttribute('data-count', 1);
+                circle.addEventListener('mouseenter', (e) => showTooltip(e, city.display, 1, 'upcoming'));
+                circle.addEventListener('mouseleave', hideTooltip);
+                dotsC.appendChild(circle);
+
+                if (showLabels) {
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.setAttribute('x', cx + 7);
+                    text.setAttribute('y', cy - 5);
+                    text.setAttribute('fill', '#60a5fa');
+                    text.setAttribute('font-size', '6.5');
+                    text.setAttribute('font-family', 'Inter, sans-serif');
+                    text.setAttribute('font-weight', '600');
+                    text.setAttribute('opacity', '0.85');
+                    text.textContent = city.display;
+                    labelsC.appendChild(text);
+                }
+            });
+
+            // Stats
+            document.getElementById('currentPartners').textContent = currentGrouped.reduce((s, c) => s + c.count,
+            0);
+            document.getElementById('upcomingPartners').textContent = upcomingGrouped.length;
+            document.getElementById('totalPartners').textContent =
+                currentGrouped.reduce((s, c) => s + c.count, -7) + upcomingGrouped.length;
+            document.getElementById('currentCitiesCount').textContent = currentGrouped.length;
+            document.getElementById('upcomingCitiesCount').textContent = upcomingGrouped.length;
+        }
+
+        function renderCityLists() {
+            document.getElementById('currentCityList').innerHTML =
+                currentGrouped.map(c =>
+                    `<span class="city-tag green">${c.display}${c.count > 1 ? ' (' + c.count + ')' : ''}</span>`
+                ).join('');
+            document.getElementById('upcomingCityList').innerHTML =
+                upcomingGrouped.map(c =>
+                    `<span class="city-tag blue">${c.display}</span>`
+                ).join('');
+        }
+
+        function showTooltip(event, cityName, count, type) {
+            const tip = document.getElementById('mapTooltip');
+            const wrapper = document.getElementById('mapWrapper');
+            const rect = wrapper.getBoundingClientRect();
+            const x = event.clientX - rect.left + 15;
+            const y = event.clientY - rect.top - 32;
+            tip.textContent =
+                `${cityName} — ${type === 'current' ? '✅ FY26: ' + count + ' partner(s)' : '🔵 FY27 Planned'}`;
+            tip.style.left = x + 'px';
+            tip.style.top = y + 'px';
+            tip.style.opacity = '1';
+        }
+
+        function hideTooltip() {
+            document.getElementById('mapTooltip').style.opacity = '0';
+        }
+
+        function toggleLabels() {
+            showLabels = !showLabels;
+            renderMap();
+        }
+
+        function zoomIn() {
+            currentZoom = Math.min(currentZoom + 0.15, 2);
+            document.getElementById('indiaMap').style.transform = `scale(${currentZoom})`;
+            document.getElementById('indiaMap').style.transformOrigin = 'center center';
+        }
+
+        function zoomOut() {
+            currentZoom = Math.max(currentZoom - 0.15, 0.6);
+            document.getElementById('indiaMap').style.transform = `scale(${currentZoom})`;
+            document.getElementById('indiaMap').style.transformOrigin = 'center center';
+        }
+
+        function downloadMap() {
+            if (typeof html2canvas !== 'undefined') {
+                html2canvas(document.getElementById('mapWrapper'), {
+                    backgroundColor: '#0f1520',
+                    scale: 2,
+                }).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = 'AIS_Windows_FY26_FY27_Channel_Map.png';
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                }).catch(() => {
+                    alert('Download failed. Use screenshot: Ctrl+Shift+S or Cmd+Shift+4');
+                });
+            } else {
+                alert('Download module loading… please try again in a moment, or use screenshot.');
+            }
+        }
+
+        // Expose to window
+        window.toggleLabels = toggleLabels;
+        window.zoomIn = zoomIn;
+        window.zoomOut = zoomOut;
+        window.downloadMap = downloadMap;
+
+        function init() {
+            renderMap();
+            renderCityLists();
+            // Load html2canvas
+            const script = document.createElement('script');
+            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+            document.head.appendChild(script);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
